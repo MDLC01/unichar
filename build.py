@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 import urllib.request
 
 from pathlib import Path
@@ -38,6 +39,9 @@ def copy_library():
                 shutil.copyfile(source, destination)
     shutil.copyfile(LICENSE, TARGET_DIR.joinpath('LICENSE'))
 
+    with open(LIBRARY_DIR.joinpath('typst.toml'), 'rb') as f:
+        return tomllib.load(f)['package']['version']
+
 
 def build_plugin():
     print('Building plugin...')
@@ -60,7 +64,7 @@ def build_plugin():
     shutil.copyfile(PLUGIN_PATH, TARGET_DIR.joinpath(PLUGIN_NAME))
 
 
-def build_readme():
+def build_readme(package_version):
     print('Building README...')
 
     EXAMPLES_DIR = Path('examples/')
@@ -75,8 +79,9 @@ def build_readme():
 
     # Build examples
 
+    example_imports = 'codepoint'
     example_source = [
-        '#import "lib.typ": *',
+        f'#import "lib.typ": {example_imports}',
         '#set page(width: auto, height: auto, margin: 0.5cm, fill: none)',
     ]
     example_count = 0
@@ -106,6 +111,8 @@ def build_readme():
                 example.append(line)
         elif line.startswith('```example:'):
             final_lines.append('```typ')
+            final_lines.append(f'#import "@preview/unichar:{package_version}": {example_imports}')
+            final_lines.append('')
             is_example = True
             example = []
             example_alt = line[len('```example:'):].strip()
@@ -142,9 +149,9 @@ def build_readme():
 
 def main():
     reset_directory(TARGET_DIR)
-    copy_library()
+    package_version = copy_library()
     build_plugin()
-    build_readme()
+    build_readme(package_version)
 
 
 if __name__ == '__main__':
