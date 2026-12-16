@@ -7,7 +7,7 @@ use std::path::Path;
 use crate::shared::{BlockData, CodepointData};
 
 const UNICODE_VERSION: &str = "18.0.0";
-const UTR25_REVISION: &str = "15";
+const UTR25_UNICODE_VERSION: &str = "17.0.0";
 
 fn parse_codepoint(s: &str) -> u32 {
     u32::from_str_radix(s.trim(), 0x10).unwrap()
@@ -160,7 +160,7 @@ fn typst_math_class(c: &str) -> &'static str {
 
 fn build_math_data(buf: &mut String) {
     let math_class_file_url = format!(
-        "https://www.unicode.org/Public/math/revision-{UTR25_REVISION}/MathClass-{UTR25_REVISION}.txt",
+        "https://www.unicode.org/Public/math/{UTR25_UNICODE_VERSION}/MathClass.txt",
     );
     buf.push_str("pub fn math_data(cp: u32) -> Option<&'static str> {\n");
     buf.push_str("    match cp {\n");

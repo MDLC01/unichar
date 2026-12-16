@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 0.4.2
+
+- Update UTR #25 data to revision 17.
+
 ## Version 0.4.1
 
 - Update to Unicode 18.0.
