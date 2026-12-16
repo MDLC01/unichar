@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-
 import os
 import shutil
 import subprocess
@@ -18,16 +17,10 @@ CHANGELOG = Path('CHANGELOG.md')
 README = 'README.md'
 
 
-def delete_directory_content(directory):
+def reset_directory(directory):
     if directory.exists():
         shutil.rmtree(directory)
     directory.mkdir(parents=True)
-
-
-def read_exclude_file(path: Path) -> list[str]:
-    with open(path) as f:
-        lines = [line.strip() for line in f.read().splitlines()]
-    return [os.path.normcase(entry) for entry in lines if entry and not entry.startswith('#')]
 
 
 def copy_library():
@@ -44,24 +37,6 @@ def copy_library():
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, destination)
     shutil.copyfile(LICENSE, TARGET_DIR.joinpath('LICENSE'))
-
-
-def read_unicode_data_file(url):
-    entries = []
-    for line in urllib.request.urlopen(url):
-        line = line.decode('UTF-8').strip()
-        if line and not line.startswith('#'):
-            entries.append(tuple(part.strip() for part in line.split(';')))
-    return entries
-
-
-def codepoint_range(r):
-    if '..' in r:
-        [first, last] = r.split('..')
-        for cp in range(int(first, base=16), int(last, base=16) + 1):
-            yield cp
-    else:
-        yield int(r, base=16)
 
 
 def build_plugin():
@@ -166,7 +141,7 @@ def build_readme():
 
 
 def main():
-    delete_directory_content(TARGET_DIR)
+    reset_directory(TARGET_DIR)
     copy_library()
     build_plugin()
     build_readme()
